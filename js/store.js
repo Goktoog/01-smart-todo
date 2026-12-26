@@ -24,15 +24,16 @@ function loadFromStorage() {
 // Update state
 
 // Add a new todo
-export function addTodo(title) {
+export function addTodo(title, images = []) {
     const newTodo = {
         id: Date.now().toString(), // Unique ID
-        title: title.trim(),
+        title: title.trim(), images,
         completed: false
     };
 
-    state.todos.unshift(newTodo); // Top 
-    saveToStorage();
+    const next = [newTodo, ...state.todos];
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    state.todos = next;
 }
 
 // Toggle todo completion status
@@ -65,7 +66,7 @@ export function setSearchQuery(query) {
 export function getFilteredTodos() {
     return state.todos.filter(todo => {
         // 1. Search query control
-        const matchesSearch = todo.title.toLowerCase().includes(state.searchQuery);
+        const matchesSearch = [todo.title, ...(todo.images || []).map(i => i.tag)].join(' ').toLowerCase().includes(state.searchQuery);
 
         // 2. Tab filter control
         if (state.filter === 'active') return matchesSearch && !todo.completed;

@@ -188,17 +188,40 @@ themeToggleBtn.addEventListener('click', () => {
     }
 });
 
-// --- GÖREV EKLEME ---
-addTaskForm.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const text = taskInput.value.trim();
+import { compose, gallery, discard } from './images.js';
 
-    if (text) {
-        addTodo(text);
-        playSound('add');
-        taskInput.value = '';
-        render();
+function resizeInput() {
+    taskInput.style.height = 'auto';
+    taskInput.style.height = taskInput.scrollHeight + 2 + 'px';
+}
+taskInput.oninput = resizeInput;
+window.addEventListener('resize', resizeInput);
+taskInput.onkeydown = e => {
+    if (e.key !== 'Enter' || e.isComposing) return;
+    if (!e.shiftKey) {
+        e.preventDefault();
+        addTaskForm.requestSubmit();
+        return;
     }
+    const start = taskInput.selectionStart;
+    const line = taskInput.value.slice(0, start).split('\n').pop();
+    const match = line.match(/^(\s*)([.•–—-])(.*)$/);
+    if (!match) return;
+    e.preventDefault();
+    const empty = !match[3].trim();
+    taskInput.setRangeText(empty ? '' : '\n' + match[1] + match[2] + ' ',
+        empty ? start - line.length : start, taskInput.selectionEnd, 'end');
+    resizeInput();
+    if (taskInput.selectionEnd === taskInput.value.length) taskInput.scrollTop = taskInput.scrollHeight;
+};
+
+compose(addTaskForm, taskInput, (text, images) => {
+    addTodo(text, images);
+    taskInput.value = '';
+    resizeInput();
+    render();
+    todoList.scrollTop = 0;
+    playSound('add');
 });
 
 // --- ARAMA YAPMA ---
@@ -225,8 +248,19 @@ todoList.addEventListener('click', (e) => {
 
     const id = todoItem.dataset.id;
 
+    const copy = e.target.closest('.copy');
+    if (copy) {
+        const todo = state.todos.find(t => t.id === id);
+        navigator.clipboard.writeText(todo.title || todo.images.map(i => i.tag || 'Görsel').join('\n')).then(() => {
+            copy.textContent = '✓';
+            setTimeout(() => copy.textContent = '⧉', 1200);
+        }).catch(() => alert('Panoya erişilemedi.'));
+        return;
+    }
     if (e.target.classList.contains('delete-btn')) {
+        const images = state.todos.find(t => t.id === id).images;
         deleteTodo(id);
+        discard(images);
         playSound('delete');
         render();
     } else if (e.target.closest('.todo-left')) {
@@ -257,15 +291,17 @@ function render() {
           <button type="button" class="custom-checkbox ${todo.completed ? 'checked' : ''}" aria-label="Tamamla">
             ${todo.completed ? '✓' : ''}
           </button>
-          <span class="todo-title">${escapeHTML(todo.title)}</span>
+          <span class="todo-title">${escapeHTML(todo.title || 'Görsel')}</span>
         </div>
         <div class="todo-actions">
+          <button class="copy" title="Metni kopyala" aria-label="Metni kopyala">⧉</button>
           <button type="button" class="delete-btn" aria-label="Sil">✕</button>
         </div>
       </li>
     `).join('');
     }
 
+    gallery(todoList, filteredTodos);
     const activeCount = state.todos.filter(t => !t.completed).length;
     taskCount.textContent = `${activeCount} Görev Kaldı`;
 }

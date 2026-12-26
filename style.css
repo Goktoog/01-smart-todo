@@ -129,7 +129,7 @@ body {
 
 /* Inputlar */
 .search-section input,
-.add-task-form input {
+.add-task-form textarea {
     width: 100%;
     padding: 0.75rem 1rem;
     border-radius: 12px;
@@ -142,7 +142,7 @@ body {
 }
 
 .search-section input:focus,
-.add-task-form input:focus {
+.add-task-form textarea:focus {
     border-color: var(--primary-color);
     box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
 }
@@ -152,7 +152,7 @@ body {
     gap: 0.5rem;
 }
 
-.add-task-form input {
+.add-task-form textarea {
     flex: 1;
 }
 
@@ -366,3 +366,32 @@ body {
     color: var(--primary-color);
     transform: translateY(-2px) scale(1.2);
 }
+* { scrollbar-width: thin; scrollbar-color: #8292aa99 transparent; }
+.add-task-form { align-items: flex-end; }
+#taskInput { resize:none; min-width:0; max-height:30vh; line-height:22px; font-family:inherit; }
+.add-btn, #attach, .copy, #draft button, #viewer button {
+    display:grid; place-items:center; padding:0; width:46px; height:46px;
+    border:0; border-radius:12px; cursor:pointer; background:var(--input-bg);
+    color:var(--text-color); font:24px system-ui;
+}
+.add-btn { background:#68e0be; color:#093b33; font-size:29px; }
+.add-btn:hover { background:#49cda9; }
+#attach { border:1px solid var(--border-color); }
+#attach:hover, .copy:hover { background:var(--button-hover-bg); }
+small { display:block; margin-top:9px; color:var(--text-color); opacity:.72; font-size:12px; }
+.todo-item { flex-wrap:wrap; flex-shrink:0; align-items:flex-start; }
+.todo-left { min-width:0; align-items:flex-start; padding-top:5px; }
+.todo-title { white-space:pre-wrap; overflow-wrap:anywhere; line-height:22px; }
+.todo-actions, #draft div, .gallery { display:flex; align-items:center; gap:6px; }
+.copy, #draft button { width:32px; height:32px; font-size:20px; }
+#draft { max-height:180px; overflow:auto; }
+#draft div { margin-top:8px; }
+#draft input { min-width:0; flex:1; background:transparent; color:inherit; border:1px solid var(--border-color); padding:9px; border-radius:10px; }
+.gallery { flex-basis:100%; flex-wrap:wrap; }
+.gallery button { width:96px; border:0; background:none; color:inherit; cursor:zoom-in; overflow-wrap:anywhere; }
+.gallery img, #draft img { display:block; width:100%; height:68px; object-fit:cover; border-radius:9px; margin-bottom:4px; }
+#draft img { width:52px; height:44px; }
+#viewer { margin:auto; border:none; background:var(--input-bg); color:var(--text-color); padding:12px; border-radius:16px; text-align:center; overflow-wrap:anywhere; }
+#viewer button { margin-left:auto; }
+#viewer img { max-width:84vw; max-height:72vh; }
+#viewer::backdrop { background:#030912cc; }

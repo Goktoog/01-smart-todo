@@ -33,9 +33,14 @@
         <!-- Görev Ekleme Formu -->
         <section class="add-task-section">
             <form id="addTaskForm" class="add-task-form">
-                <input type="text" id="taskInput" placeholder="Yeni görev ekle..." required autocomplete="off">
-                <button type="submit" class="add-btn">➕</button>
+                <textarea rows="1" id="taskInput" aria-label="Yeni görev" placeholder="Yeni görev ekle…"></textarea>
+                <input hidden multiple type="file" accept="image/*" id="files">
+                <button type="button" id="attach" title="Görsel seç" aria-label="Görsel seç"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="M4 18l5-5 3 3 5-6 4 5"/></svg></button>
+                <button type="submit" class="add-btn" aria-label="Görev ekle">+</button>
             </form>
+            <div id="draft"></div>
+            <small>Shift + Enter ile yeni satır · Liste için . veya - ile başla</small>
+            <dialog id="viewer"><button aria-label="Kapat">×</button><img><p></p></dialog>
         </section>
 
         <!-- Görev Listesi -->
